@@ -1009,6 +1009,11 @@ legend + * {
     line-height: 1.4;
   }
 
+  .table .figure {
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+
   .operations td.none {
     visibility: hidden;
   }
