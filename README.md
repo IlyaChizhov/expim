@@ -2,6 +2,7 @@
 
 Прототип управленческой аналитики: поступления, продажи, себестоимость по FIFO, остатки и прибыль. Любую цифру можно раскрыть до продаж, расходов и партий закупки.
 
+- Демо: https://expim-analytics-iliachizhov.msk1.amvera.tech
 - Архитектура и база: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), кликабельные схемы по адресу `/architecture/`
 - Ответы на часть 3: [docs/ANSWERS.md](docs/ANSWERS.md), та же страница по адресу `/answers/`
 
