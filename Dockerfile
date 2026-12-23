@@ -5,12 +5,13 @@ COPY server/package.json server/
 COPY client/package.json client/
 
 FROM manifests AS build
-RUN npm ci
+# better-sqlite3 уже содержит готовые сборки. Без флага npm попробует собрать её сам и потребует Python.
+RUN npm ci --ignore-scripts
 COPY . .
 RUN npm run build
 
 FROM manifests AS deps
-RUN npm ci --omit=dev --workspace server
+RUN npm ci --omit=dev --workspace server --ignore-scripts
 
 FROM node:22-slim
 WORKDIR /app
