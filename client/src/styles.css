@@ -1,0 +1,853 @@
+/* Палитра общая со страницей /architecture/. Акцент один: --accent. Красный только для убытка и ошибок. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fff, #0b1726);
+  --ink: light-dark(#10223a, #e8f1fa);
+  --soft: light-dark(#4a5d75, #a9bdd3);
+  --line: light-dark(#8296ad, #6f88a4);
+  --rule: light-dark(#ccd8e4, #2b4059);
+  --band: light-dark(#4fb3e8, #134a6c);
+  --tint: light-dark(#eef4f9, #13263b);
+  --fill: light-dark(#165a96, #1f6fb0);
+  --accent: light-dark(#165a96, #7cc0ee);
+  --red: light-dark(#b3261e, #ff8f85);
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.5 'Segoe UI', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.in {
+  max-width: 1240px;
+  margin: auto;
+  padding-inline: 20px;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+h1 {
+  font-size: clamp(26px, 3.4vw, 36px);
+  line-height: 1.15;
+}
+
+h2 {
+  font-size: 22px;
+  line-height: 1.25;
+}
+
+.soft {
+  color: var(--soft);
+}
+
+.loss,
+.error {
+  color: var(--red);
+}
+
+.num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Кнопки, ссылки, поля */
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.primary,
+.quiet {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--fill);
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.primary {
+  background: var(--fill);
+  color: #fff;
+}
+
+.primary:hover {
+  text-decoration: underline;
+}
+
+.primary:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.quiet {
+  padding: 0 14px;
+  border-color: var(--line);
+  background: none;
+  color: var(--accent);
+}
+
+.quiet:hover {
+  border-color: var(--accent);
+}
+
+input,
+select {
+  width: 100%;
+  height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+}
+
+[aria-invalid='true'] {
+  border-color: var(--red);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.choice {
+  display: inline-flex;
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px var(--line);
+  background: var(--bg);
+}
+
+.choice button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+}
+
+.choice button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.figure {
+  position: relative;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  font-weight: inherit;
+  white-space: nowrap;
+}
+
+.figure-value {
+  text-decoration: underline dotted var(--accent);
+  text-decoration-thickness: 0.09em;
+  text-underline-offset: 0.24em;
+}
+
+.figure:hover .figure-value {
+  text-decoration-style: solid;
+}
+
+/* Шапка */
+.band {
+  padding-block: 20px;
+  background: var(--band);
+}
+
+.band-title,
+.band-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+}
+
+.band-controls {
+  margin-top: 16px;
+  align-items: flex-start;
+}
+
+.band nav {
+  display: flex;
+  gap: 24px;
+}
+
+.band nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  font-weight: 600;
+  text-underline-offset: 0.24em;
+}
+
+.period,
+.period-dates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.period label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.period input {
+  width: 150px;
+}
+
+.period-error {
+  flex-basis: 100%;
+  font-weight: 600;
+}
+
+/* Отчёт */
+.loading {
+  padding-block: 40px;
+}
+
+.report,
+section[aria-busy] {
+  transition: opacity 0.15s;
+}
+
+[aria-busy='true'] {
+  opacity: 0.5;
+}
+
+main section {
+  padding-block: 28px;
+}
+
+.lead {
+  margin-top: 4px;
+}
+
+.result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 20px 96px;
+}
+
+.profit {
+  /* Длинная сумма уменьшается, чтобы поместиться на экране телефона. */
+  font-size: min(clamp(48px, 7vw, 76px), calc((100vw - 56px) / var(--length) / 0.6));
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.profit .figure-value {
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.14em;
+}
+
+.equation {
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+  font-size: 24px;
+}
+
+.term {
+  display: grid;
+}
+
+.term .soft {
+  font-size: 16px;
+}
+
+.term .figure {
+  text-align: left;
+}
+
+.sign {
+  line-height: 36px;
+  color: var(--soft);
+}
+
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+  column-gap: 64px;
+}
+
+.table {
+  width: 100%;
+  margin-top: 12px;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: 2px 0 2px 20px;
+  text-align: right;
+  font-weight: inherit;
+  white-space: nowrap;
+}
+
+.table th:first-child {
+  width: 34%;
+  padding-left: 0;
+  text-align: left;
+  white-space: normal;
+}
+
+.table thead th {
+  padding-block: 8px;
+  border-bottom: 1px solid var(--line);
+  color: var(--soft);
+}
+
+.table tbody + tbody,
+.table tfoot {
+  border-top: 1px solid var(--rule);
+}
+
+.table tfoot {
+  border-top-color: var(--line);
+}
+
+.table .subtotal,
+.table .total,
+.bars .total,
+.stock .total {
+  font-weight: 700;
+}
+
+.table .nested th {
+  padding-left: 20px;
+}
+
+.operations tbody tr + tr {
+  border-top: 1px solid var(--rule);
+}
+
+.operations td {
+  height: 40px;
+}
+
+.operations th:nth-child(2),
+.operations td.text {
+  text-align: left;
+  white-space: normal;
+}
+
+.operations .date {
+  display: inline-block;
+  min-width: 56px;
+  margin-right: 8px;
+}
+
+.bars,
+.stock {
+  margin-top: 12px;
+}
+
+.bars li,
+.stock li {
+  display: grid;
+  align-items: center;
+  gap: 0 20px;
+}
+
+.bars li {
+  grid-template-columns: 1fr 72px 120px;
+  padding-bottom: 10px;
+}
+
+.bars .figure,
+.stock .figure {
+  justify-self: end;
+}
+
+.bars .total .figure {
+  grid-column: 3;
+}
+
+.bar {
+  grid-column: 1 / -1;
+  height: 8px;
+  background: var(--tint);
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  background: var(--fill);
+}
+
+.bars .total,
+.stock .total {
+  padding-block: 4px 0;
+  border-top: 1px solid var(--line);
+}
+
+.stock li {
+  grid-template-columns: 1fr 72px 120px;
+  padding-block: 2px;
+}
+
+.stock li + li:not(.total) {
+  border-top: 1px solid var(--rule);
+}
+
+.stock .total .figure {
+  grid-column: 3;
+}
+
+section > .choice {
+  margin-top: 12px;
+}
+
+section > .choice + p {
+  margin-top: 16px;
+}
+
+/* Сообщения */
+.saved,
+.load-error {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 24px;
+  padding: 16px;
+  background: var(--tint);
+}
+
+.saved ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 28px;
+}
+
+.saved summary {
+  min-height: 44px;
+  padding-block: 10px;
+  color: var(--accent);
+  cursor: pointer;
+  outline-offset: -3px;
+}
+
+.load-error {
+  align-items: center;
+}
+
+footer {
+  padding-block: 20px 48px;
+}
+
+.reset {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.reset .actions {
+  margin-top: 12px;
+}
+
+/* Окна */
+.dialog {
+  padding: 0;
+  border: 0;
+  background: var(--bg);
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+
+.dialog::backdrop {
+  background: rgb(11 23 38 / 0.55);
+}
+
+.dialog-body {
+  padding: 0 24px 24px;
+}
+
+.dialog-head {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 20px 12px;
+  background: var(--bg);
+}
+
+.panel {
+  width: min(560px, 100%);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0 0 0 auto;
+}
+
+.panel .dialog-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding-bottom: 0;
+}
+
+.form {
+  width: min(600px, 100%);
+  max-width: none;
+  max-height: 100dvh;
+}
+
+.entries {
+  flex: 1;
+}
+
+.entries li {
+  padding-block: 14px;
+  border-top: 1px solid var(--rule);
+}
+
+.entries h3 {
+  margin-bottom: 4px;
+  font-size: 16px;
+}
+
+.line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 2px;
+}
+
+.line.sub {
+  padding-left: 16px;
+  color: var(--soft);
+}
+
+.line.strong {
+  font-weight: 700;
+}
+
+.line .soft {
+  font-weight: 400;
+}
+
+.sum {
+  position: sticky;
+  bottom: 0;
+  padding-block: 12px 20px;
+  border-top: 2px solid var(--ink);
+  background: var(--bg);
+}
+
+.sum .strong {
+  font-size: 20px;
+}
+
+/* Чтобы поле с ошибкой не пряталось под закреплённым заголовком окна. */
+.field input,
+.field select {
+  scroll-margin-block: 120px 40px;
+}
+
+form {
+  display: grid;
+  gap: 16px;
+}
+
+.pair,
+.triple {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  align-items: start;
+  gap: 16px;
+}
+
+.triple {
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 12px;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.field .error {
+  margin-top: 4px;
+}
+
+fieldset {
+  margin: 0;
+  padding: 14px 0 0;
+  border: 0;
+  border-top: 1px solid var(--rule);
+}
+
+legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  font-weight: 700;
+}
+
+legend + * {
+  clear: both;
+}
+
+.form-footer {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+
+@media (pointer: coarse) {
+  .figure {
+    min-height: 44px;
+  }
+}
+
+/* Телефон: строка таблицы становится блоком с подписанными цифрами */
+@media (max-width: 760px) {
+  .in {
+    padding-inline: 16px;
+  }
+
+  .figure {
+    min-height: 44px;
+  }
+
+  .choice button {
+    padding-inline: 11px;
+  }
+
+  .band-controls .actions {
+    width: 100%;
+  }
+
+  .band-controls .actions button {
+    flex: 1;
+  }
+
+  .period,
+  .period-dates {
+    width: 100%;
+  }
+
+  .period .choice {
+    display: flex;
+    width: 100%;
+  }
+
+  .period .choice button {
+    flex: 1 1 auto;
+  }
+
+  .period label {
+    flex: 1;
+  }
+
+  .period input {
+    width: 100%;
+    padding-inline: 6px;
+  }
+
+  .equation {
+    display: grid;
+    gap: 0;
+    width: 100%;
+    font-size: 20px;
+  }
+
+  .equation .sign {
+    display: none;
+  }
+
+  .term {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    border-top: 1px solid var(--rule);
+  }
+
+  .sign + .term .soft::before {
+    content: '− ';
+  }
+
+  .table,
+  .table tbody,
+  .table tfoot {
+    display: block;
+  }
+
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table tr {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px 12px;
+    padding-block: 12px;
+  }
+
+  .table tr + tr {
+    border-top: 1px solid var(--rule);
+  }
+
+  .table tbody + tbody {
+    border-top: 1px solid var(--line);
+  }
+
+  .table th:first-child {
+    width: auto;
+    padding: 0;
+  }
+
+  /* Прибыль и маржа рядом с названием, слагаемые строкой ниже. */
+  .products th:first-child,
+  .products td:nth-child(5),
+  .products td:nth-child(6) {
+    grid-row: 1;
+  }
+
+  .operations tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .operations tbody th:first-child,
+  .operations tbody td.text {
+    flex-basis: 100%;
+  }
+
+  .operations tbody td {
+    flex: 1 0 70px;
+    line-height: 44px;
+  }
+
+  .operations tbody td.text {
+    line-height: inherit;
+  }
+
+  .table td {
+    height: auto;
+    padding: 0;
+    text-align: left;
+  }
+
+  .table td::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--soft);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.4;
+  }
+
+  .operations td.none {
+    visibility: hidden;
+  }
+
+  .operations td.text::before {
+    content: none;
+  }
+
+  .dialog {
+    width: 100%;
+  }
+
+  .form {
+    height: 100dvh;
+    margin: 0;
+  }
+
+  .dialog-body {
+    padding-inline: 16px;
+  }
+
+  .form-footer {
+    justify-items: stretch;
+  }
+
+  .saved {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 420px) {
+  .triple {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

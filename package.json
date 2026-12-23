@@ -4,14 +4,14 @@
   "version": "1.0.0",
   "description": "Прототип управленческой аналитики: закупки, продажи, FIFO, прибыль",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.12"
   },
   "workspaces": [
     "server",
     "client"
   ],
   "scripts": {
-    "build": "npm run build -w client && npm run build -w server",
+    "build": "node scripts/build-answers.mjs && npm run build -w client && npm run build -w server",
     "start": "npm run build && npm run start:prod",
     "start:prod": "node server/dist/main.js",
     "dev:server": "npm run dev -w server",
