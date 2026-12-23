@@ -32,6 +32,15 @@ npm test
 npm run typecheck
 ```
 
+Сценарии в браузере (Playwright). Браузер нужно скачать один раз:
+
+```bash
+npx playwright install chromium
+npm run test:e2e
+```
+
+Команда собирает проект и поднимает отдельный сервер на порту 3100 с базой в памяти, рабочие данные не меняются. Пять сценариев: контрольные цифры задания, ввод через формы, поступление задним числом, продажа сверх остатка, детализация за период.
+
 ## Что проверить руками
 
 **1. Исходные данные**, период не ограничен:
@@ -68,7 +77,8 @@ npm run typecheck
 | `server/src/inventory/fifo.ts` | функция FIFO |
 | `server/src/operations/` | добавление поступлений и продаж |
 | `server/src/database/` | схема базы |
-| `server/test/` | автотесты |
+| `server/test/` | тесты расчёта и API |
+| `e2e/` | сценарии в браузере |
 | `client/src/` | интерфейс |
 | `shared/contract.d.ts` | общий контракт API |
 | `scripts/build-answers.mjs` | собирает страницу `/answers/` из `docs/ANSWERS.md` |

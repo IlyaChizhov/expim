@@ -17,9 +17,11 @@
     "dev:server": "npm run dev -w server",
     "dev:client": "npm run dev -w client",
     "test": "npm test -w server",
+    "test:e2e": "npm run build && playwright test",
     "typecheck": "npm run typecheck -w server && npm run typecheck -w client"
   },
   "devDependencies": {
+    "@playwright/test": "1.63.0",
     "marked": "^18.4.4"
   }
 }
