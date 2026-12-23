@@ -3,6 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Архитектура системы EXPIM</title>
 <meta name="claude:search" content="Кликабельные схемы архитектуры системы управленческой аналитики для продавца на Ozon и Wildberries. Уровни C4 (контекст, контейнеры, модули API), структура базы данных и путь прибыли от партии закупки до продажи. Клик по блоку показывает его роль и связи.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232340e8'/%3E%3Cpath d='M8 17h4v8H8zM14 12h4v13h-4z' fill='%23fff'/%3E%3Cpath d='M20 7h4v18h-4z' fill='%23ffd43a'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/fonts/fonts.css">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#101223);--ink:light-dark(#14172b,#eceefb);--soft:light-dark(#5a5f7a,#a6abc8);--line:light-dark(#8d92ad,#6d7396);--band:light-dark(#2340e8,#1b2f9f);--rule:light-dark(#dfe1ec,#2a2e4a);--tint:light-dark(#f2f3fb,#1a1d36);--node:light-dark(#2340e8,#3d58ff);--ext:light-dark(#e6e8f5,#2a2e4a);--pick:light-dark(#e0a100,#ffd43a)}
@@ -66,7 +67,7 @@ aside button{min-height:44px;padding:0 16px;border:0;border-radius:23px;backgrou
 <div><h2>Новые модули</h2><ul>
 <li>Модуль хранит свои данные в своих таблицах и ссылается на общие товары и операции.</li>
 <li>Чужие таблицы он не меняет: новые операции проходят через модуль операций с теми же проверками.</li>
-<li>Новая площадка — это ещё один адаптер. Отчёты и расчёт себестоимости не меняются.</li>
+<li>Новая площадка — это адаптер и новое значение в списке площадок. SQL отчёта и расчёт себестоимости не меняются.</li>
 <li>ИИ-агент получает те же методы API, что и интерфейс, поэтому видит те же цифры.</li></ul></div>
 <div><h2>Почему так</h2><ul>
 <li>Один сервер с модулями вместо микросервисов: систему ведёт небольшая команда, а границы модулей позволят выделить сервис позже.</li>
@@ -100,9 +101,9 @@ components:{name:'Модули API',cap:'Как разделён код серв
 ['cat',740,50,240,110,'Каталог',['товары, артикулы'],'','Единый товар системы. На следующем этапе хранит и его идентификаторы на каждой площадке.'],
 ['inv',380,270,240,110,'Себестоимость',['расчёт FIFO, остатки'],'','Чистая функция получает историю товара и возвращает списания партий. Операция задним числом пересчитывает всю историю этого товара.'],
 ['int',740,270,240,110,'Интеграции',['адаптеры Ozon и WB'],F,'У каждой площадки свой адаптер. Наружу он отдаёт операции в общем формате, поэтому остальные модули о площадках не знают.'],
-['db',380,480,240,100,'База данных',['SQLite'],'','Модули читают общие таблицы, а меняет каждую таблицу только её владелец.','database']],
+['db',380,480,240,100,'База данных',['SQLite'],'','Модули читают общие таблицы. Операции и списания меняются только вместе, одной транзакцией.','database']],
 e:[['ops','inv','M500 160V270','пересчитывает товар',510,252,0,'start'],['inv','db','M500 380V480','списания',510,435,0,'start'],['rep','db','M140 160V545H380','читает для отчёта',150,535,0,'start'],['ops','db','M380 105H335V510H380','сохраняет',325,430,0,'end'],['int','ops','M780 270V205H585V160','общий формат',682,195,1],['int','cat','M890 270V160','ищет товар',900,232,1,'start']]},
-database:{name:'База данных',cap:'Таблицы и связи. Стрелка идёт от таблицы с внешним ключом к той, на которую он ссылается: многие к одному.',h:690,sel:'fifo',t:1,n:[
+database:{name:'База данных',cap:'Таблицы и связи. Стрелка идёт от таблицы с внешним ключом к той, на которую он ссылается: многие к одному.',h:720,sel:'fifo',t:1,n:[
 ['lst',20,30,240,0,'marketplace_listings',['id','product_id → products','marketplace','account_id','external_id'],F,'Один товар, много идентификаторов. Тройка marketplace, account_id и external_id уникальна.'],
 ['prd',380,30,240,0,'products',['id','sku','name'],'','Товар существует в системе один раз, на скольких бы площадках он ни продавался.'],
 ['pur',740,30,240,0,'purchases',['id','product_id → products','received_on','qty','unit_cost_kop'],'','Каждая строка — отдельная партия со своей ценой закупки.'],
@@ -111,7 +112,7 @@ database:{name:'База данных',cap:'Таблицы и связи. Стр
 ['fifo',740,280,240,0,'fifo_allocations',['sale_id → sales','purchase_id → purchases','qty'],'','Сколько штук какой партии ушло в продажу. Себестоимость продажи — сумма qty × unit_cost_kop. Таблицу можно построить заново из операций.'],
 ['ral',20,500,240,0,'return_allocations',['return_id → returns','purchase_id → purchases','qty'],F,'В какие партии вернулся товар. Себестоимость возврата берётся из списаний исходной продажи.'],
 ['exp',380,500,240,0,'expenses',['id','sale_id → sales','kind','amount_kop'],'','Комиссия, логистика и реклама продажи. На следующем этапе sale_id станет необязательным: реклама часто относится к товару, а не к продаже.'],
-['raw',740,500,240,0,'raw_marketplace_events',['id','marketplace','external_id','payload_hash','payload','fetched_at'],F,'Ответы площадок без изменений. Помогают разобрать расхождение и заново обработать данные после исправления адаптера.']],
+['raw',740,500,240,0,'raw_marketplace_events',['id','marketplace','account_id','event_type','external_id','payload_hash','payload','fetched_at'],F,'Ответы площадок без изменений. Новая версия той же операции — новая строка, поэтому видно, что и когда изменилось. Помогают разобрать расхождение и заново обработать данные после исправления адаптера.']],
 e:[['lst','prd','M260 80H380','',0,0,1],['pur','prd','M740 80H620','',0,0],['sal','prd','M500 240V124','',0,0],['ret','sal','M260 310H380','',0,0,1],['fifo','sal','M740 330H620','',0,0],['fifo','pur','M860 280V164','',0,0],['exp','sal','M500 500V394','',0,0],['ral','ret','M140 500V394','',0,0,1],['ral','pur','M140 594V665H700V140H740','',0,0,1]]},
 flow:{name:'Путь прибыли',cap:'Как поступления превращаются в себестоимость и прибыль. Цифры из тестовых данных задания.',h:470,sel:'s1',n:[
 ['b1',20,30,220,100,'01.12 · Товар А',['1 шт. × 800 ₽','осталось 0'],'','Самая ранняя партия, поэтому она списывается первой.'],
@@ -135,7 +136,9 @@ function draw(){const v=V[cur];$('cap').textContent=v.cap;
   $('svg').setAttribute('viewBox','0 0 1000 '+v.h);$('svg').setAttribute('aria-label',v.name+'. '+v.cap);
   $('svg').innerHTML='<defs>'+['line','pick'].map(c=>`<marker id="a-${c}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--${c})"/></marker>`).join('')+'</defs>'
   +v.e.map(([a,b,d,l,x,y,f,an])=>`<g class="e${f?' f':''}" data-a="${a}" data-b="${b}"><path d="${d}"/>${l?`<text x="${x}" y="${y}" text-anchor="${an||'middle'}">${l}</text>`:''}</g>`).join('')+v.n.map(n=>node(v,n)).join('');
-  document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===cur));pick(v.sel)}
+  document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===cur));pick(v.sel);
+  document.querySelector('#nav [aria-selected=true]').scrollIntoView({block:'nearest',inline:'nearest'});
+  const box=$('svg').parentNode,on=document.querySelector('g.on').getBoundingClientRect();box.scrollLeft+=on.left+on.width/2-box.getBoundingClientRect().left-box.clientWidth/2}
 function pick(id){sel=id;const v=V[cur],n=v.n.find(n=>n[0]===id);
   document.querySelectorAll('g.n').forEach(g=>g.classList.toggle('on',g.dataset.n===id));
   document.querySelectorAll('g.e').forEach(g=>{const on=g.dataset.a===id||g.dataset.b===id;g.classList.toggle('on',on);g.firstChild.setAttribute('marker-end',`url(#a-${on?'pick':'line'})`)});

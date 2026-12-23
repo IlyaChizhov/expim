@@ -125,11 +125,24 @@ describe('новые операции', () => {
     await post('/sales', sale({ date: '2026-12-04', qty: error.available }));
   });
 
+  it.each([
+    [200_000, 99_900, 50.1], // ровно 50,05%
+    [100_000, 156_950, -57], // ровно −56,95%
+  ])('маржа с точной половиной округляется от нуля: %i − %i', async (unitPrice, unitCost, margin) => {
+    await post('/purchases', purchase({ productId: undefined, newProductName: 'Коврик', qty: 1, unitCost, date: '2026-12-08' }));
+    const productId = (await get<Product[]>('/products')).at(-1)!.id;
+    await post('/sales', sale({ productId, marketplace: 'wb', qty: 1, unitPrice, date: '2026-12-08', commission: 0, logistics: 0, ads: 0 }));
+    const { rows } = await get<Report>('/report');
+    expect(rows.find((row) => row.productId === productId)!.margin).toBe(margin);
+  });
+
   it('закупка заводит новый товар, но не дубль', async () => {
     await post('/purchases', purchase({ productId: undefined, newProductName: '  Чехол ' }));
     expect((await get<Product[]>('/products')).at(-1)).toMatchObject({ sku: 'SKU-003', name: 'Чехол' });
     const error = await post<ApiError>('/purchases', purchase({ productId: undefined, newProductName: 'чЕХОЛ' }), 400);
     expect(error.field).toBe('newProductName');
+    await post('/purchases', purchase({ productId: undefined, newProductName: 'Товар \u200b  А' }), 400);
+    await post('/purchases', purchase({ productId: undefined, newProductName: '\u200b' }), 400);
   });
 });
 

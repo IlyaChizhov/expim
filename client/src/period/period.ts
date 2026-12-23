@@ -1,4 +1,4 @@
-import { isoDate, shortDate, today } from '../format';
+import { shortDate, today } from '../format';
 
 export type Preset = 'all' | 'month' | 'week';
 
@@ -13,12 +13,11 @@ export interface Period extends Range {
 
 export function presetPeriod(preset: Preset): Period {
   if (preset === 'all') return { preset, from: null, to: null };
-  const now = new Date();
-  const from =
-    preset === 'month'
-      ? new Date(now.getFullYear(), now.getMonth(), 1)
-      : new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
-  return { preset, from: isoDate(from), to: today() };
+  const to = today();
+  if (preset === 'month') return { preset, from: `${to.slice(0, 8)}01`, to };
+  const from = new Date(`${to}T00:00:00Z`);
+  from.setUTCDate(from.getUTCDate() - 6);
+  return { preset, from: from.toISOString().slice(0, 10), to };
 }
 
 export const isReversed = ({ from, to }: Range) => from !== null && to !== null && from > to;

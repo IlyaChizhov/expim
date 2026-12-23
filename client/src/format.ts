@@ -26,9 +26,14 @@ export function amount(kopecks: number, withKopecks = hasKopecks([kopecks])): st
 export const money = (kopecks: number) => `${amount(kopecks)}${NBSP}₽`;
 export const pieces = (qty: number) => `${integer(qty)}${NBSP}шт.`;
 export const percent = (value: number | null) =>
-  value === null ? '—' : `${value < 0 ? MINUS : ''}${Math.abs(value).toFixed(1).replace('.', ',')}${NBSP}%`;
+  value === null ? '—' : `${value < 0 ? MINUS : ''}${Math.abs(value).toFixed(1).replace('.', ',').replace(/\B(?=(\d{3})+,)/g, NBSP)}${NBSP}%`;
 
-export const share = (part: number, whole: number) => (whole === 0 ? null : Math.round((part * 1000) / whole) / 10);
+/** Проценты с одним знаком, половина округляется от нуля. То же правило в server/src/common/money.ts. */
+export function share(part: number, whole: number): number | null {
+  if (whole === 0) return null;
+  const rounded = Math.round(Math.abs(part * 1000) / whole) / 10;
+  return part < 0 && rounded > 0 ? -rounded : rounded;
+}
 
 export function plural(count: number, one: string, few: string, many: string): string {
   const tens = count % 100;
@@ -50,13 +55,10 @@ export function parseQty(text: string): number | null {
   return /^\d+$/.test(value) && Number(value) > 0 && Number.isSafeInteger(Number(value)) ? Number(value) : null;
 }
 
-/** Дата по местному времени, а не по UTC. */
-export function isoDate(date: Date): string {
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-}
+const moscowDay = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Moscow' });
 
-export const today = () => isoDate(new Date());
+/** Сегодня по Москве, как на сервере, YYYY-MM-DD. */
+export const today = () => moscowDay.format(new Date());
 
 export function fullDate(iso: string): string {
   const [year, month, day] = iso.split('-');

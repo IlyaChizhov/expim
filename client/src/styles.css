@@ -574,6 +574,11 @@ main section {
   border-top: 1px solid var(--rule);
 }
 
+.operations th:first-child,
+.products tfoot th:first-child {
+  white-space: nowrap;
+}
+
 .operations td {
   height: 52px;
 }
@@ -710,6 +715,7 @@ footer {
   border: 0;
   background: var(--bg);
   color: var(--ink);
+  box-shadow: 0 0 0 1px var(--rule);
   overscroll-behavior: contain;
 }
 
@@ -948,9 +954,10 @@ legend + * {
     clip-path: inset(50%);
   }
 
+  /* Длинная сумма переносится на свою строку, а не заезжает на соседнюю. */
   .table tr {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    display: flex;
+    flex-wrap: wrap;
     gap: 4px 12px;
     padding-block: 12px;
   }
@@ -968,25 +975,18 @@ legend + * {
     padding: 0;
   }
 
-  /* Прибыль и маржа рядом с названием, слагаемые строкой ниже. */
-  .products th:first-child,
-  .products td:nth-child(5),
-  .products td:nth-child(6) {
-    grid-row: 1;
-  }
-
-  .operations tbody tr {
-    display: flex;
-    flex-wrap: wrap;
-  }
-
-  .operations tbody th:first-child,
-  .operations tbody td.text {
+  .table tr > th:first-child,
+  .operations td.text {
     flex-basis: 100%;
   }
 
+  .table td {
+    flex: 0 0 calc((100% - 24px) / 3);
+    min-width: max-content;
+  }
+
   .operations tbody td {
-    flex: 1 0 70px;
+    flex-basis: calc((100% - 36px) / 4);
     line-height: 44px;
   }
 

@@ -13,6 +13,7 @@ const page = `<!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title} · EXPIM</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232340e8'/%3E%3Cpath d='M8 17h4v8H8zM14 12h4v13h-4z' fill='%23fff'/%3E%3Cpath d='M20 7h4v18h-4z' fill='%23ffd43a'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/fonts/fonts.css">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#101223);--ink:light-dark(#14172b,#eceefb);--soft:light-dark(#5a5f7a,#a6abc8);--line:light-dark(#8d92ad,#6d7396);--band:light-dark(#2340e8,#1b2f9f);--rule:light-dark(#dfe1ec,#2a2e4a);--tint:light-dark(#f2f3fb,#1a1d36);--link:light-dark(#2340e8,#a5b2ff)}

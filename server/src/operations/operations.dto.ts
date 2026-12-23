@@ -8,6 +8,9 @@ import { PeriodQuery } from '../reports/report.query';
 
 const NAME_MESSAGE = 'Название товара: от 1 до 100 символов';
 
+/** Лишние пробелы и невидимые символы не должны заводить второй такой же товар. */
+const cleanName = (name: string) => name.replace(/\p{Cf}/gu, '').replace(/\s+/g, ' ').trim();
+
 export class CreatePurchaseDto implements CreatePurchase {
   @IsOperationDay()
   date: string;
@@ -16,7 +19,7 @@ export class CreatePurchaseDto implements CreatePurchase {
   @IntBetween(1, Number.MAX_SAFE_INTEGER, 'Товар')
   productId?: number;
 
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }) => (typeof value === 'string' ? cleanName(value) : value))
   @IsOptional()
   @IsString({ message: NAME_MESSAGE })
   @Length(1, 100, { message: NAME_MESSAGE })
