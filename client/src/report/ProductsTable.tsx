@@ -3,6 +3,7 @@ import type { Metric, OpenDetails, Scope } from '../details/metric';
 import { METRICS } from '../details/metric';
 import { amount, hasKopecks, MARKETPLACES, money, percent, share } from '../format';
 import { Figure } from '../ui/Figure';
+import { MarketplaceMark } from '../ui/MarketplaceMark';
 
 const COLUMNS = ['revenue', 'cogs', 'expenses', 'profit'] as const;
 
@@ -34,6 +35,20 @@ function groupByProduct(rows: ReportRow[]): ProductGroup[] {
   return [...groups.values()].sort((a, b) => b.profit - a.profit);
 }
 
+/** Доли себестоимости, расходов и прибыли в выручке строки. */
+function Split({ totals }: { totals: Totals }) {
+  const parts = [
+    ['cogs', totals.cogs],
+    ['expenses', totals.expenses],
+    ['profit', Math.max(0, totals.profit)],
+  ] as const;
+  return (
+    <span className="split-bar">
+      {parts.map(([metric, value]) => value > 0 && <span key={metric} className={metric} style={{ flexGrow: value }} />)}
+    </span>
+  );
+}
+
 export function ProductsTable({ report, onOpen }: { report: Report; onOpen: OpenDetails }) {
   const products = groupByProduct(report.rows);
   const best = products[0];
@@ -57,10 +72,14 @@ export function ProductsTable({ report, onOpen }: { report: Report; onOpen: Open
     return (
       <tr key={key} role="row" className={className}>
         <th scope="row" role="rowheader">
+          {scope.marketplace && <MarketplaceMark id={scope.marketplace} />}
           {name}
         </th>
         {COLUMNS.map((metric) => cell(metric, amount(totals[metric], withKopecks)))}
         {cell('margin', percent(totals.margin))}
+        <td className="split" aria-hidden="true">
+          <Split totals={totals} />
+        </td>
       </tr>
     );
   };
@@ -72,7 +91,8 @@ export function ProductsTable({ report, onOpen }: { report: Report; onOpen: Open
         <p className="lead">
           {best.profit > 0
             ? `Больше всего прибыли принёс ${best.name}: ${money(best.profit)}.`
-            : 'Ни один товар не принёс прибыли.'}
+            : 'Ни один товар не принёс прибыли.'}{' '}
+          Нажмите на цифру, чтобы увидеть расчёт.
         </p>
       )}
       <table className="table products" role="table" aria-labelledby="products-title">
@@ -86,6 +106,9 @@ export function ProductsTable({ report, onOpen }: { report: Report; onOpen: Open
                 {METRICS[metric]}
               </th>
             ))}
+            <th className="split" aria-hidden="true">
+              На что ушла выручка
+            </th>
           </tr>
         </thead>
         {products.map((product) => {
@@ -106,6 +129,13 @@ export function ProductsTable({ report, onOpen }: { report: Report; onOpen: Open
           {line('Итого', report.totals, {}, 'total')}
         </tfoot>
       </table>
+      <p className="legend" aria-hidden="true">
+        {(['cogs', 'expenses', 'profit'] as const).map((metric) => (
+          <span key={metric} className={metric}>
+            {METRICS[metric]}
+          </span>
+        ))}
+      </p>
     </section>
   );
 }

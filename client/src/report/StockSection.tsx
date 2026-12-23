@@ -4,7 +4,7 @@ import { Figure } from '../ui/Figure';
 
 export function StockSection({ stock, onOpen }: { stock: Stock; onOpen: (item?: StockItem) => void }) {
   return (
-    <section aria-labelledby="stock-title">
+    <section className="stock-section" aria-labelledby="stock-title">
       <h2 id="stock-title">Деньги в остатках</h2>
       <p className="lead">По цене закупки, на конец {fullDate(stock.asOf)}.</p>
       {stock.items.length === 0 ? (

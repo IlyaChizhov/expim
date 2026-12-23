@@ -6,6 +6,7 @@ import { periodLabel, type Range } from '../period/period';
 import { Choice } from '../ui/Choice';
 import { Figure } from '../ui/Figure';
 import { LoadError } from '../ui/LoadError';
+import { MarketplaceMark } from '../ui/MarketplaceMark';
 
 type Sale = Extract<Operation, { type: 'sale' }>;
 type Filter = 'all' | Operation['type'];
@@ -34,8 +35,10 @@ export function Operations({ period, version, onOpenSale }: Props) {
 
   return (
     <section aria-labelledby="operations-title" aria-busy={loading}>
-      <h2 id="operations-title">Операции {period && periodLabel(period)}</h2>
-      <Choice label="Вид операций" options={FILTERS} value={filter} onChange={setFilter} />
+      <div className="section-head">
+        <h2 id="operations-title">Операции {period && periodLabel(period)}</h2>
+        <Choice label="Вид операций" options={FILTERS} value={filter} onChange={setFilter} />
+      </div>
       {error ? (
         <LoadError error={error} onRetry={retry} />
       ) : !data ? (
@@ -95,7 +98,9 @@ function Row({ operation, withKopecks, onOpenSale }: RowProps) {
   return (
     <tr role="row">
       <th scope="row" role="rowheader">
-        <span className="date">{date}</span> {sale ? `Продажа, ${MARKETPLACES[sale.marketplace]}` : 'Поступление'}
+        <span className="date">{date}</span>{' '}
+        <MarketplaceMark id={sale ? sale.marketplace : 'purchase'} />
+        {sale ? `Продажа, ${MARKETPLACES[sale.marketplace]}` : 'Поступление'}
       </th>
       <td role="cell" data-label="Товар" className="text">
         {operation.productName}

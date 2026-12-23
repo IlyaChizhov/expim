@@ -38,6 +38,9 @@ export function App() {
 
   const showAll = () => setPeriod(presetPeriod('all'));
   const close = () => setOpen(null);
+  // Период берётся из самого отчёта: расчёт откроется за те же даты, что и цифра на экране.
+  const openDetails: OpenDetails = (metric, scope = {}) =>
+    report && setOpen({ view: 'sales', metric, scope, period: report.period });
 
   function onSaved(type: Saved['type'], date: string, result: OperationResult) {
     setSaved({ type, date, result });
@@ -48,44 +51,49 @@ export function App() {
 
   return (
     <>
-      <header className="band">
+      <header className="hero">
         <div className="in">
-          <div className="band-title">
-            <h1>EXPIM: прибыль и остатки</h1>
+          <div className="top">
+            <h1>
+              EXPIM <span>прибыль и остатки</span>
+            </h1>
             <nav aria-label="Материалы">
               <a href="/architecture/">Архитектура</a>
               <a href="/answers/">Ответы</a>
             </nav>
           </div>
-          <div className="band-controls">
+          <div className="controls">
             <PeriodControl period={period} onChange={setPeriod} />
             <div className="actions">
-              <button type="button" className="primary" onClick={() => setOpen({ view: 'purchase' })}>
+              <button type="button" className="ghost" onClick={() => setOpen({ view: 'purchase' })}>
                 Поступление
               </button>
-              <button type="button" className="primary" onClick={() => setOpen({ view: 'sale' })}>
+              <button type="button" className="gold" onClick={() => setOpen({ view: 'sale' })}>
                 Продажа
               </button>
             </div>
           </div>
+          <div role="status">
+            {saved && (
+              <SavedStatus saved={saved} period={period} onShowAll={showAll} onClose={() => setSaved(null)} />
+            )}
+          </div>
+          {error ? (
+            <LoadError error={error} onRetry={retry} />
+          ) : !report ? (
+            <p className="result" role="status">
+              Загружаем отчёт…
+            </p>
+          ) : report.rows.length === 0 ? (
+            <EmptyResult report={report} onShowAll={showAll} />
+          ) : (
+            <Result report={report} busy={loading} onOpen={openDetails} />
+          )}
         </div>
       </header>
 
       <main className="in">
-        <div role="status">
-          {saved && (
-            <SavedStatus saved={saved} period={period} onShowAll={showAll} onClose={() => setSaved(null)} />
-          )}
-        </div>
-        {error ? (
-          <LoadError error={error} onRetry={retry} />
-        ) : !report ? (
-          <p className="soft loading" role="status">
-            Загружаем отчёт…
-          </p>
-        ) : (
-          <ReportView report={report} busy={loading} onOpen={setOpen} onShowAll={showAll} />
-        )}
+        {!error && report && <ReportView report={report} busy={loading} onOpen={setOpen} openDetails={openDetails} />}
         {!error && (
           <Operations
             period={validPeriod}
@@ -126,24 +134,13 @@ interface ReportViewProps {
   report: Report;
   busy: boolean;
   onOpen: (open: Open) => void;
-  onShowAll: () => void;
+  openDetails: OpenDetails;
 }
 
-function ReportView({ report, busy, onOpen, onShowAll }: ReportViewProps) {
-  // Период берётся из самого отчёта: расчёт откроется за те же даты, что и цифра на экране.
-  const openDetails: OpenDetails = (metric, scope = {}) =>
-    onOpen({ view: 'sales', metric, scope, period: report.period });
-
+function ReportView({ report, busy, onOpen, openDetails }: ReportViewProps) {
   return (
     <div className="report" aria-busy={busy}>
-      {report.rows.length === 0 ? (
-        <EmptyResult report={report} onShowAll={onShowAll} />
-      ) : (
-        <>
-          <Result report={report} onOpen={openDetails} />
-          <ProductsTable report={report} onOpen={openDetails} />
-        </>
-      )}
+      {report.rows.length > 0 && <ProductsTable report={report} onOpen={openDetails} />}
       <div className="columns">
         {report.rows.length > 0 && <Expenses report={report} onOpen={openDetails} />}
         <StockSection

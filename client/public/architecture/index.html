@@ -3,20 +3,24 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Архитектура системы EXPIM</title>
 <meta name="claude:search" content="Кликабельные схемы архитектуры системы управленческой аналитики для продавца на Ozon и Wildberries. Уровни C4 (контекст, контейнеры, модули API), структура базы данных и путь прибыли от партии закупки до продажи. Клик по блоку показывает его роль и связи.">
+<link rel="stylesheet" href="/fonts/fonts.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#e8f1fa);--soft:light-dark(#4a5d75,#a9bdd3);--line:light-dark(#8296ad,#6f88a4);--band:light-dark(#4fb3e8,#134a6c);--node:light-dark(#165a96,#1f6fb0);--ext:light-dark(#dfe7ef,#24374d);--pick:light-dark(#d95f00,#ff9a4d);--rule:light-dark(#ccd8e4,#2b4059)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101223);--ink:light-dark(#14172b,#eceefb);--soft:light-dark(#5a5f7a,#a6abc8);--line:light-dark(#8d92ad,#6d7396);--band:light-dark(#2340e8,#1b2f9f);--rule:light-dark(#dfe1ec,#2a2e4a);--tint:light-dark(#f2f3fb,#1a1d36);--node:light-dark(#2340e8,#3d58ff);--ext:light-dark(#e6e8f5,#2a2e4a);--pick:light-dark(#e0a100,#ffd43a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Onest,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
 .in{max-width:1240px;margin:auto;padding-inline:20px}
-header{background:var(--band);padding-block:28px 0}
-h1{font-size:clamp(28px,4vw,42px);line-height:1.1;margin:0 0 8px}
-header p{margin:0 0 20px;max-width:68ch}
+header{background:var(--band);color:#fff;padding-block:20px 0}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 24px;margin-bottom:clamp(28px,4vw,52px)}
+.top b{font-size:22px}.top span{display:flex;gap:24px}
+.top a{display:inline-flex;align-items:center;min-height:44px;color:inherit;font-weight:500;text-decoration:none}.top a:hover,.top a[aria-current]{text-decoration:underline;text-underline-offset:.4em;text-decoration-thickness:2px}
+h1{font-size:clamp(34px,5vw,60px);line-height:1.05;letter-spacing:-.03em;margin:0 0 14px}
+header p{margin:0 0 28px;max-width:62ch;font-size:18px}
 nav{display:flex;gap:4px;overflow-x:auto}
-nav button{flex:none;min-height:46px;padding:0 18px;border:0;border-radius:8px 8px 0 0;background:transparent;color:var(--ink);font-family:inherit;font-size:16px;font-weight:600;cursor:pointer}
-nav button[aria-selected=true]{background:var(--bg)}
-button:focus-visible,g:focus-visible{outline:3px solid var(--pick);outline-offset:2px}
-.view{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;padding-block:24px 32px}
+nav button{flex:none;min-height:46px;padding:0 18px;border:0;border-radius:14px 14px 0 0;background:transparent;color:inherit;font-family:inherit;font-size:16px;font-weight:600;cursor:pointer}
+nav button:hover{background:rgb(255 255 255/.14)}nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+a:focus-visible,button:focus-visible,g:focus-visible{outline:3px solid var(--pick);outline-offset:2px}
+.view{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:36px;padding-block:36px 44px}
 .cap{margin:0 0 12px;max-width:70ch}
 .scroll{overflow-x:auto}
 svg{display:block;width:100%;min-width:800px;height:auto}
@@ -29,23 +33,23 @@ g.person rect{fill:var(--ink);stroke:var(--ink)}g.person text{fill:var(--bg)}
 g.ext rect{fill:var(--ext);stroke:var(--line)}g.ext text{fill:var(--ink)}
 g.future rect{fill:var(--bg);stroke:var(--line);stroke-dasharray:7 5}g.future text{fill:var(--ink)}
 g.n .body{fill:var(--bg)}g.tbl .c{fill:var(--ink);font-size:14px}
-g.on rect{stroke:var(--pick);stroke-width:4}
+g.on rect{stroke:var(--pick);stroke-width:5}
 .e path{fill:none;stroke:var(--line);stroke-width:2}
 .e text{paint-order:stroke;stroke:var(--bg);stroke-width:6px;stroke-linejoin:round}
 .e.f path{stroke-dasharray:7 5}
 .e.on path{stroke:var(--pick);stroke-width:3}.e.on text{font-weight:700}
-aside{border-top:4px solid var(--pick);padding-top:14px}
-aside h2{font-size:22px;line-height:1.2;margin:0 0 4px}
+aside{align-self:start;padding:24px;border-radius:20px;background:var(--tint)}
+aside h2{letter-spacing:-.01em;overflow-wrap:anywhere;font-size:24px;line-height:1.2;margin:0 0 4px}
 aside .k{color:var(--soft);margin:0 0 12px}
-aside button{min-height:44px;padding:0 16px;border:0;border-radius:6px;background:var(--pick);color:light-dark(#fff,#10223a);font-family:inherit;font-size:16px;font-weight:600;cursor:pointer}
+aside button{min-height:44px;padding:0 16px;border:0;border-radius:23px;background:#ffd43a;color:#14172b;font-family:inherit;font-size:16px;font-weight:600;cursor:pointer}
 .key{display:flex;flex-wrap:wrap;gap:6px 22px;margin:12px 0 0;color:var(--soft);font-size:14px}
 .key span::before{content:"";display:inline-block;width:20px;height:13px;margin-right:7px;vertical-align:-2px;border:2px solid var(--node);background:var(--node)}
 .key .f::before{background:none;border:2px dashed var(--line)}.key .x::before{background:var(--ext);border-color:var(--line)}
-.why{border-top:1px solid var(--rule);padding-block:32px 48px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
-.why h2{font-size:22px;line-height:1.2;margin:0 0 10px}.why ol,.why ul{margin:0;padding-left:20px}.why li{margin-bottom:8px}
+.why{border-top:1px solid var(--rule);padding-block:44px 64px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
+.why h2{letter-spacing:-.02em;font-size:26px;line-height:1.2;margin:0 0 10px}.why ol,.why ul{margin:0;padding-left:20px}.why li{margin-bottom:8px}
 @media(max-width:960px){.view,.why{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
-<header><div class="in"><h1>Архитектура системы EXPIM</h1>
+<header><div class="in"><div class="top"><b>EXPIM</b><span><a href="/">Отчёт</a><a href="/architecture/" aria-current="page">Архитектура</a><a href="/answers/">Ответы</a></span></div><h1>Архитектура системы EXPIM</h1>
 <p>Закупки, продажи и расходы хранятся один раз. Отчёты и новые модули строятся поверх этих данных. Нажмите на блок, чтобы увидеть его роль и связи.</p>
 <nav role="tablist" aria-label="Схемы" id="nav"></nav></div></header>
 <main class="in">
@@ -126,7 +130,7 @@ $('nav').innerHTML=Object.entries(V).map(([k,v])=>`<button role="tab" id="tab-${
 const node=(v,[id,x,y,w,h,t,ls,k])=>{
   if(v.t){const H=34+ls.length*20;return `<g class="n tbl ${k}" data-n="${id}" tabindex="0" role="button" aria-label="${t}"><rect x="${x}" y="${y}" width="${w}" height="${H}" rx="4"/><rect class="body" x="${x}" y="${y+28}" width="${w}" height="${H-28}"/><text class="t" x="${x+10}" y="${y+20}">${t}</text>${ls.map((l,i)=>`<text class="c" x="${x+10}" y="${y+46+i*20}">${l}</text>`).join('')}</g>`}
   const c=x+w/2,top=y+h/2-(ls.length*20)/2+6;
-  return `<g class="n ${k}" data-n="${id}" tabindex="0" role="button" aria-label="${t}, ${ls.join(' ')}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${k===P?22:5}"/><text class="t" text-anchor="middle" x="${c}" y="${top}">${t}</text>${ls.map((l,i)=>`<text text-anchor="middle" x="${c}" y="${top+22+i*19}">${l}</text>`).join('')}</g>`};
+  return `<g class="n ${k}" data-n="${id}" tabindex="0" role="button" aria-label="${t}, ${ls.join(' ')}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${k===P?28:14}"/><text class="t" text-anchor="middle" x="${c}" y="${top}">${t}</text>${ls.map((l,i)=>`<text text-anchor="middle" x="${c}" y="${top+22+i*19}">${l}</text>`).join('')}</g>`};
 function draw(){const v=V[cur];$('cap').textContent=v.cap;
   $('svg').setAttribute('viewBox','0 0 1000 '+v.h);$('svg').setAttribute('aria-label',v.name+'. '+v.cap);
   $('svg').innerHTML='<defs>'+['line','pick'].map(c=>`<marker id="a-${c}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--${c})"/></marker>`).join('')+'</defs>'

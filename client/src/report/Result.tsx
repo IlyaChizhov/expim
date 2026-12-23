@@ -1,51 +1,74 @@
 import type { CSSProperties } from 'react';
-import type { Report } from '../api';
-import type { OpenDetails } from '../details/metric';
+import type { Report, Totals } from '../api';
+import { METRICS, type OpenDetails } from '../details/metric';
 import { money, percent } from '../format';
 import { periodLabel } from '../period/period';
 import { Figure } from '../ui/Figure';
 
-export function Result({ report, onOpen }: { report: Report; onOpen: OpenDetails }) {
+interface ResultProps {
+  report: Report;
+  busy: boolean;
+  onOpen: OpenDetails;
+}
+
+export function Result({ report, busy, onOpen }: ResultProps) {
   const { totals, period } = report;
   const loss = totals.profit < 0;
   return (
-    <section className="result" aria-labelledby="result-title">
-      <div>
+    <section className="result" aria-labelledby="result-title" aria-busy={busy}>
+      <div className="headline">
         <h2 id="result-title">Прибыль {periodLabel(period)}</h2>
-        <p className="profit" style={{ '--length': money(totals.profit).length } as CSSProperties}>
+        <p className="headline-value" style={{ '--length': money(totals.profit).length } as CSSProperties}>
           <Figure label="Прибыль" loss={loss} onClick={() => onOpen('profit')}>
             {money(totals.profit)}
           </Figure>
         </p>
-        <p>
-          Маржа{' '}
+        <p className="margin">
           <Figure label="Маржа" loss={loss} onClick={() => onOpen('margin')}>
             {percent(totals.margin)}
-          </Figure>
+          </Figure>{' '}
+          маржа, до налогов и общих расходов
         </p>
-        <p className="soft">До налогов и общих расходов</p>
       </div>
-      <div className="equation">
-        <Term name="Выручка" value={totals.revenue} onClick={() => onOpen('revenue')} />
-        <span className="sign">−</span>
-        <Term name="Себестоимость" value={totals.cogs} onClick={() => onOpen('cogs')} />
-        <span className="sign">−</span>
-        <Term name="Расходы" value={totals.expenses} onClick={() => onOpen('expenses')} />
-      </div>
+      <Waterfall totals={totals} onOpen={onOpen} />
     </section>
   );
 }
 
-function Term({ name, value, onClick }: { name: string; value: number; onClick: () => void }) {
+/** Как выручка превращается в прибыль: каждая полоса начинается там, где закончилась предыдущая. */
+function Waterfall({ totals, onOpen }: { totals: Totals; onOpen: OpenDetails }) {
+  const { revenue, cogs, expenses, profit } = totals;
+  const afterCogs = revenue - cogs;
+  const steps = [
+    ['revenue', '', 0, revenue],
+    ['cogs', '− ', afterCogs, revenue],
+    ['expenses', '− ', profit, afterCogs],
+    ['profit', '= ', Math.min(0, profit), Math.max(0, profit)],
+  ] as const;
+  const min = Math.min(0, afterCogs, profit);
+  const width = Math.max(0, revenue) - min || 1;
+  const position = (value: number) => `${((value - min) / width) * 100}%`;
+
   return (
-    <div className="term">
-      <span className="soft" aria-hidden="true">
-        {name}
-      </span>
-      <Figure label={name} onClick={onClick}>
-        {money(value)}
-      </Figure>
-    </div>
+    <ul className="waterfall">
+      {steps.map(([metric, sign, start, end]) => (
+        <li key={metric}>
+          <button type="button" className={`step ${metric}`} onClick={() => onOpen(metric)}>
+            <span className="step-name">
+              <span aria-hidden="true">{sign}</span>
+              {METRICS[metric]}
+            </span>
+            <span className="step-value">{money(totals[metric])}</span>
+            <span className="step-track" aria-hidden="true">
+              <span
+                className={metric === 'profit' && profit < 0 ? 'negative' : undefined}
+                style={{ left: position(start), right: `calc(100% - ${position(end)})` }}
+              />
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -53,13 +76,13 @@ function Term({ name, value, onClick }: { name: string; value: number; onClick: 
 export function EmptyResult({ report, onShowAll }: { report: Report; onShowAll: () => void }) {
   const { from, to } = report.period;
   return (
-    <section className="empty">
+    <section className="result empty">
       <h2>За этот период продаж нет</h2>
       <p>
         Прибыль {periodLabel(report.period)}: {money(report.totals.profit)}, маржа {percent(report.totals.margin)}
       </p>
       {(from || to) && (
-        <button type="button" className="primary" onClick={onShowAll}>
+        <button type="button" className="gold" onClick={onShowAll}>
           Показать всё время
         </button>
       )}
